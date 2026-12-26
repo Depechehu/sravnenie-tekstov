@@ -1,0 +1,842 @@
+<!DOCTYPE html>
+<html lang="ru" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Сравнение текстов — что изменилось, офлайн</title>
+<style>
+  :root {
+    --bg: #0b0d12;
+    --glow-1: rgba(245, 158, 11, .16);
+    --glow-2: rgba(52, 211, 153, .10);
+    --surface: #12151d;
+    --surface-2: #171b25;
+    --surface-3: #1e2432;
+    --text: #eef1f7;
+    --muted: #8f9bb3;
+    --line: #262d3d;
+    --input-bg: #0e1117;
+    --accent: #f59e0b;
+    --accent-2: #fbbf24;
+    --accent-soft: rgba(245, 158, 11, .14);
+    --ins-sign: #34d399;
+    --ins-bg: rgba(52, 211, 153, .10);
+    --ins-strong: rgba(52, 211, 153, .28);
+    --del-sign: #fb7185;
+    --del-bg: rgba(251, 113, 133, .10);
+    --del-strong: rgba(251, 113, 133, .30);
+    --radius: 16px;
+    --shadow: 0 24px 60px rgba(0, 0, 0, .45);
+    color-scheme: dark;
+  }
+  html[data-theme="light"] {
+    --bg: #f7f4ee;
+    --glow-1: rgba(245, 158, 11, .20);
+    --glow-2: rgba(52, 211, 153, .14);
+    --surface: #ffffff;
+    --surface-2: #faf7f1;
+    --surface-3: #f1ece1;
+    --text: #1a1d26;
+    --muted: #647086;
+    --line: #e6dfd2;
+    --input-bg: #ffffff;
+    --accent-soft: rgba(245, 158, 11, .16);
+    --ins-sign: #047857;
+    --ins-bg: #e7f8f0;
+    --ins-strong: #a7f3d0;
+    --del-sign: #be123c;
+    --del-bg: #fdecee;
+    --del-strong: #fecdd3;
+    --shadow: 0 24px 60px rgba(70, 55, 20, .12);
+    color-scheme: light;
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0;
+    min-height: 100vh;
+    background:
+      radial-gradient(900px 520px at 4% -10%, var(--glow-1), transparent 60%),
+      radial-gradient(900px 520px at 100% 0%, var(--glow-2), transparent 55%),
+      var(--bg);
+    color: var(--text);
+    font: 15px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  }
+  [hidden] { display: none !important; }
+  .app { max-width: 1180px; margin: 0 auto; padding: 26px 20px 56px; }
+  .top { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-bottom: 20px; }
+  .brand { display: flex; align-items: center; gap: 14px; }
+  .logo {
+    width: 46px; height: 46px; flex: none; border-radius: 13px;
+    background: linear-gradient(135deg, var(--accent), var(--accent-2));
+    display: grid; place-items: center; color: #1a1405;
+    box-shadow: 0 10px 26px rgba(245, 158, 11, .38);
+  }
+  .logo svg { width: 27px; height: 27px; }
+  .brand h1 { margin: 0; font-size: 1.42rem; line-height: 1.15; letter-spacing: -.01em; }
+  .brand p { margin: 3px 0 0; color: var(--muted); font-size: .88rem; }
+  .theme-btn {
+    font: inherit; font-size: .85rem; border-radius: 10px; padding: 8px 14px; cursor: pointer;
+    background: var(--surface); color: var(--text); border: 1px solid var(--line);
+  }
+  .theme-btn:hover { background: var(--surface-2); }
+  .panel {
+    background: var(--surface); border: 1px solid var(--line); border-radius: 20px;
+    padding: 20px; box-shadow: var(--shadow);
+  }
+  .hint { margin: 0 0 14px; color: var(--muted); font-size: .9rem; }
+  .hint strong { color: var(--text); font-weight: 600; }
+  .editors { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .editor-card {
+    display: flex; flex-direction: column; border: 1px solid var(--line); border-radius: 15px;
+    background: var(--surface-2); overflow: hidden; transition: border-color .12s ease, box-shadow .12s ease;
+  }
+  .editor-card:focus-within { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+  .editor-head {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    padding: 9px 13px; background: var(--surface-3); border-bottom: 1px solid var(--line);
+  }
+  .badge {
+    font-size: .74rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase;
+    padding: 3px 10px; border-radius: 999px;
+  }
+  .badge.old { background: var(--del-bg); color: var(--del-sign); }
+  .badge.new { background: var(--ins-bg); color: var(--ins-sign); }
+  .count { color: var(--muted); font-size: .78rem; white-space: nowrap; }
+  textarea {
+    width: 100%; min-height: 270px; resize: vertical; border: 0; outline: none;
+    background: var(--input-bg); color: var(--text); padding: 13px 14px;
+    font: 13.5px/1.55 ui-monospace, SFMono-Regular, Consolas, "Liberation Mono", Menlo, monospace;
+    tab-size: 4;
+  }
+  textarea::placeholder { color: var(--muted); opacity: .75; }
+  .controls { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-top: 14px; }
+  .options { display: flex; flex-wrap: wrap; gap: 6px 16px; }
+  .options label { display: inline-flex; align-items: center; gap: 7px; color: var(--muted); font-size: .86rem; cursor: pointer; }
+  .options input { accent-color: var(--accent); width: 15px; height: 15px; }
+  .actions { display: flex; flex-wrap: wrap; gap: 8px; }
+  .btn {
+    font: inherit; font-size: .85rem; font-weight: 600; border-radius: 10px; padding: 8px 13px;
+    cursor: pointer; background: var(--surface-2); color: var(--text); border: 1px solid var(--line);
+    transition: border-color .12s ease, background .12s ease;
+  }
+  .btn:hover { border-color: var(--accent); background: var(--surface-3); }
+  .btn:focus-visible, .theme-btn:focus-visible { outline: 3px solid var(--accent-soft); outline-offset: 2px; }
+  .btn.primary {
+    color: #1a1405; border-color: transparent;
+    background: linear-gradient(135deg, var(--accent), var(--accent-2));
+    box-shadow: 0 10px 22px rgba(245, 158, 11, .28);
+  }
+  .btn.primary:hover { filter: brightness(1.05); }
+  .btn:disabled { opacity: .45; cursor: not-allowed; }
+  .result-panel { margin-top: 18px; }
+  .result-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+  .result-head h2 { margin: 0; font-size: 1.08rem; letter-spacing: -.01em; }
+  .result-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+  .status { font-size: .8rem; color: var(--muted); }
+  .status.ok { color: var(--ins-sign); }
+  .status.err { color: var(--del-sign); }
+  .stats { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0 14px; }
+  .chip {
+    display: inline-flex; align-items: center; gap: 6px; padding: 5px 11px; border-radius: 999px;
+    font-size: .8rem; font-weight: 600; background: var(--surface-2); border: 1px solid var(--line); color: var(--muted);
+  }
+  .chip.add { color: var(--ins-sign); background: var(--ins-bg); border-color: transparent; }
+  .chip.del { color: var(--del-sign); background: var(--del-bg); border-color: transparent; }
+  .chip.sim { color: var(--accent-2); background: var(--accent-soft); border-color: transparent; }
+  .diff-wrap { border: 1px solid var(--line); border-radius: 14px; overflow: hidden; background: var(--input-bg); }
+  .diff-scroll { overflow-x: auto; }
+  .diff-table { width: 100%; border-collapse: collapse; font: 13px/1.55 ui-monospace, SFMono-Regular, Consolas, "Liberation Mono", Menlo, monospace; }
+  .diff-table td { vertical-align: top; padding: 1px 0; }
+  .diff-table td.ln {
+    width: 1%; white-space: nowrap; text-align: right; padding: 1px 8px; color: var(--muted);
+    user-select: none; font-size: 12px; opacity: .82; border-right: 1px solid var(--line);
+  }
+  .diff-table td.sign { width: 22px; text-align: center; user-select: none; font-weight: 700; color: var(--muted); }
+  .diff-table td.code { white-space: pre-wrap; word-break: break-word; padding: 1px 12px 1px 6px; }
+  .diff-table tr.row-del td { background: var(--del-bg); }
+  .diff-table tr.row-del td.sign { color: var(--del-sign); }
+  .diff-table tr.row-ins td { background: var(--ins-bg); }
+  .diff-table tr.row-ins td.sign { color: var(--ins-sign); }
+  .tok-del { background: var(--del-strong); border-radius: 3px; }
+  .tok-ins { background: var(--ins-strong); border-radius: 3px; }
+  .state { padding: 28px 18px; text-align: center; color: var(--muted); font-size: .92rem; }
+  .state.good { color: var(--ins-sign); background: var(--ins-bg); }
+  .footer { margin-top: 18px; text-align: center; color: var(--muted); font-size: .8rem; }
+  @media (max-width: 760px) {
+    .editors { grid-template-columns: 1fr; }
+    .app { padding: 20px 14px 44px; }
+    textarea { min-height: 190px; }
+  }
+  @media print {
+    body { background: #fff; color: #000; }
+    .theme-btn, .controls, .result-actions, .editor-panel, .footer { display: none !important; }
+    .app { max-width: none; padding: 0; }
+    .panel { border: 1px solid #ccc; box-shadow: none; }
+    .diff-table tr.row-del td { background: #fdecee; }
+    .diff-table tr.row-ins td { background: #e7f8f0; }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="top">
+    <div class="brand">
+      <div class="logo" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M4 6h9"/><path d="M4 12h6"/><path d="M4 18h9"/>
+          <path d="M17 4v16"/><path d="M14.5 7.5 17 4l2.5 3.5" transform="translate(0,2)"/>
+        </svg>
+      </div>
+      <div>
+        <h1>Сравнение текстов</h1>
+        <p>Покажет, что изменилось между двумя версиями — офлайн</p>
+      </div>
+    </div>
+    <button class="theme-btn" id="themeBtn" type="button">Светлая тема</button>
+  </header>
+
+  <section class="panel editor-panel">
+    <p class="hint">Вставьте <strong>старый</strong> и <strong>новый</strong> текст — сравнение идёт прямо в браузере, строки никуда не отправляются.</p>
+    <div class="editors">
+      <div class="editor-card">
+        <div class="editor-head">
+          <span class="badge old">Было</span>
+          <span class="count" id="oldCount">0 строк</span>
+        </div>
+        <textarea id="oldText" spellcheck="false" placeholder="Старый текст…" aria-label="Было — старый текст"></textarea>
+      </div>
+      <div class="editor-card">
+        <div class="editor-head">
+          <span class="badge new">Стало</span>
+          <span class="count" id="newCount">0 строк</span>
+        </div>
+        <textarea id="newText" spellcheck="false" placeholder="Новый текст…" aria-label="Стало — новый текст"></textarea>
+      </div>
+    </div>
+    <div class="controls">
+      <div class="options">
+        <label><input type="checkbox" id="optCase"> Игнорировать регистр</label>
+        <label><input type="checkbox" id="optSpaces"> Игнорировать пробелы в конце строк</label>
+        <label><input type="checkbox" id="optOnly"> Только различия</label>
+      </div>
+      <div class="actions">
+        <button class="btn" id="swapBtn" type="button">Поменять местами</button>
+        <button class="btn" id="sampleBtn" type="button">Пример</button>
+        <button class="btn" id="clearBtn" type="button">Очистить</button>
+        <button class="btn primary" id="compareBtn" type="button">Сравнить</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="panel result-panel">
+    <div class="result-head">
+      <h2>Что изменилось</h2>
+      <div class="result-actions">
+        <span class="status" id="status" role="status" aria-live="polite"></span>
+        <button class="btn" id="copyBtn" type="button">Скопировать .diff</button>
+        <button class="btn" id="downloadBtn" type="button">Скачать .diff</button>
+        <button class="btn" id="printBtn" type="button">Печать</button>
+      </div>
+    </div>
+    <div class="stats" id="stats" hidden>
+      <span class="chip add" id="chipAdded">+0 строк</span>
+      <span class="chip del" id="chipRemoved">−0 строк</span>
+      <span class="chip sim" id="chipSim">Схожесть 100%</span>
+      <span class="chip" id="chipLines">Было 0 → стало 0 строк</span>
+    </div>
+    <div class="diff-wrap">
+      <div class="diff-scroll">
+        <table class="diff-table" id="diffTable" hidden>
+          <tbody id="diffBody"></tbody>
+        </table>
+      </div>
+      <div class="state" id="emptyState">Вставьте два текста — старый и новый — и здесь появится, что изменилось.</div>
+    </div>
+  </section>
+
+  <footer class="footer">Работает офлайн · один HTML-файл · ноль зависимостей · данные не покидают браузер</footer>
+</div>
+
+<script id="core">
+(function (root, factory) {
+  if (typeof module === 'object' && module.exports) {
+    module.exports = factory();
+  } else {
+    root.TextDiff = factory();
+  }
+})(typeof globalThis !== 'undefined' ? globalThis : this, function () {
+  'use strict';
+
+  var VERSION = '0.1.0';
+  var DEFAULT_CONTEXT = 3;
+
+  function normalizeText(text) {
+    return String(text == null ? '' : text).replace(/\r\n?/g, '\n');
+  }
+
+  // Пустая строка — ноль строк; завершающий перевод строки не создаёт лишнюю пустую строку.
+  function splitLines(text) {
+    var s = normalizeText(text);
+    if (s === '') return [];
+    if (s.charAt(s.length - 1) === '\n') s = s.slice(0, -1);
+    return s.split('\n');
+  }
+
+  function lineKey(line, options) {
+    var s = line;
+    if (options && options.ignoreTrailingSpaces) s = s.replace(/[ \t]+$/g, '');
+    if (options && options.ignoreCase) s = s.toLowerCase();
+    return s;
+  }
+
+  // Алгоритм Майерса (O((N+M)D)): возвращает последовательность операций
+  // equal / delete / insert в исходном порядке.
+  function diffSequences(a, b, keyFn) {
+    var n = a.length, m = b.length;
+    var max = n + m;
+    if (max === 0) return [];
+    var key = typeof keyFn === 'function' ? keyFn : function (x) { return x; };
+    var ak = new Array(n), bk = new Array(m);
+    var i;
+    for (i = 0; i < n; i++) ak[i] = key(a[i]);
+    for (i = 0; i < m; i++) bk[i] = key(b[i]);
+
+    var offset = max;
+    var v = new Int32Array(2 * max + 1);
+    var trace = [];
+    var dFound = -1;
+    var d, k, x, y;
+
+    outer:
+    for (d = 0; d <= max; d++) {
+      trace.push(v.slice());
+      for (k = -d; k <= d; k += 2) {
+        if (k === -d || (k !== d && v[k - 1 + offset] < v[k + 1 + offset])) {
+          x = v[k + 1 + offset];
+        } else {
+          x = v[k - 1 + offset] + 1;
+        }
+        y = x - k;
+        while (x < n && y < m && ak[x] === bk[y]) { x++; y++; }
+        v[k + offset] = x;
+        if (x >= n && y >= m) { dFound = d; break outer; }
+      }
+    }
+
+    var opsRev = [];
+    x = n; y = m;
+    for (var dd = dFound; dd > 0; dd--) {
+      var vPrev = trace[dd];
+      k = x - y;
+      var prevK;
+      if (k === -dd || (k !== dd && vPrev[k - 1 + offset] < vPrev[k + 1 + offset])) {
+        prevK = k + 1;
+      } else {
+        prevK = k - 1;
+      }
+      var prevX = vPrev[prevK + offset];
+      var prevY = prevX - prevK;
+      while (x > prevX && y > prevY) {
+        opsRev.push({ type: 'equal', value: a[x - 1] });
+        x--; y--;
+      }
+      if (x === prevX) {
+        opsRev.push({ type: 'insert', value: b[y - 1] });
+        y--;
+      } else {
+        opsRev.push({ type: 'delete', value: a[x - 1] });
+        x--;
+      }
+    }
+    while (x > 0 && y > 0) {
+      opsRev.push({ type: 'equal', value: a[x - 1] });
+      x--; y--;
+    }
+    while (x > 0) {
+      opsRev.push({ type: 'delete', value: a[x - 1] });
+      x--;
+    }
+    while (y > 0) {
+      opsRev.push({ type: 'insert', value: b[y - 1] });
+      y--;
+    }
+    opsRev.reverse();
+    return opsRev;
+  }
+
+  function tokenizeWords(text) {
+    return normalizeText(text).match(/\s+|[^\s]+/g) || [];
+  }
+
+  // Пословное сравнение двух строк: equal / delete / insert с текстами токенов.
+  function diffWords(oldLine, newLine) {
+    var a = tokenizeWords(oldLine);
+    var b = tokenizeWords(newLine);
+    if (a.length === 0 && b.length === 0) return [];
+    var raw = diffSequences(a, b, null);
+    var ops = [];
+    for (var i = 0; i < raw.length; i++) {
+      var last = ops.length > 0 ? ops[ops.length - 1] : null;
+      if (last && last.type === raw[i].type) {
+        last.text += raw[i].value;
+      } else {
+        ops.push({ type: raw[i].type, text: raw[i].value });
+      }
+    }
+    return ops;
+  }
+
+  // Построчное сравнение. ops: equal {oldNo,newNo,text}, delete {oldNo,text}, insert {newNo,text}.
+  function diffLines(oldText, newText, options) {
+    var opts = options || {};
+    var a = splitLines(oldText), b = splitLines(newText);
+    var raw = diffSequences(a, b, function (line) { return lineKey(line, opts); });
+    var ops = [];
+    var oldNo = 0, newNo = 0;
+    var added = 0, removed = 0, unchanged = 0;
+
+    for (var i = 0; i < raw.length; i++) {
+      var r = raw[i];
+      if (r.type === 'equal') {
+        oldNo++; newNo++; unchanged++;
+        ops.push({ type: 'equal', text: b[newNo - 1], oldNo: oldNo, newNo: newNo });
+      } else if (r.type === 'delete') {
+        oldNo++; removed++;
+        ops.push({ type: 'delete', text: a[oldNo - 1], oldNo: oldNo });
+      } else {
+        newNo++; added++;
+        ops.push({ type: 'insert', text: b[newNo - 1], newNo: newNo });
+      }
+    }
+
+    var total = a.length + b.length;
+    var similarity = total === 0 ? 100 : Math.max(0, Math.min(100, Math.round(100 * (1 - (added + removed) / total))));
+    return {
+      ops: ops,
+      stats: {
+        oldLines: a.length,
+        newLines: b.length,
+        added: added,
+        removed: removed,
+        unchanged: unchanged,
+        changed: added + removed,
+        similarity: similarity
+      }
+    };
+  }
+
+  function buildWordParts(wordOps) {
+    var oldParts = [], newParts = [];
+    for (var i = 0; i < wordOps.length; i++) {
+      var t = wordOps[i];
+      if (t.type === 'equal') {
+        oldParts.push({ type: 'equal', text: t.text });
+        newParts.push({ type: 'equal', text: t.text });
+      } else if (t.type === 'delete') {
+        oldParts.push({ type: 'changed', text: t.text });
+      } else {
+        newParts.push({ type: 'changed', text: t.text });
+      }
+    }
+    return { oldParts: oldParts, newParts: newParts };
+  }
+
+  // Строки для интерфейса: равные, удалённые, добавленные и парные «изменённые»
+  // (с пословной подсветкой, когда в блоке замены поровну удалённых и добавленных строк).
+  function buildRows(oldText, newText, options) {
+    var res = diffLines(oldText, newText, options);
+    var ops = res.ops;
+    var rows = [];
+    var i = 0;
+    while (i < ops.length) {
+      if (ops[i].type === 'equal') {
+        rows.push({ type: 'equal', oldNo: ops[i].oldNo, newNo: ops[i].newNo, text: ops[i].text });
+        i++;
+        continue;
+      }
+      var j = i, dels = [], ins = [];
+      while (j < ops.length && ops[j].type !== 'equal') {
+        if (ops[j].type === 'delete') dels.push(ops[j]);
+        else ins.push(ops[j]);
+        j++;
+      }
+      if (dels.length > 0 && ins.length === dels.length) {
+        for (var k = 0; k < dels.length; k++) {
+          var wordOps = diffWords(dels[k].text, ins[k].text);
+          var parts = buildWordParts(wordOps);
+          rows.push({
+            type: 'change',
+            oldNo: dels[k].oldNo,
+            newNo: ins[k].newNo,
+            oldText: dels[k].text,
+            newText: ins[k].text,
+            wordOps: wordOps,
+            oldParts: parts.oldParts,
+            newParts: parts.newParts
+          });
+        }
+      } else {
+        for (var d = 0; d < dels.length; d++) {
+          rows.push({ type: 'delete', oldNo: dels[d].oldNo, text: dels[d].text });
+        }
+        for (var n = 0; n < ins.length; n++) {
+          rows.push({ type: 'insert', newNo: ins[n].newNo, text: ins[n].text });
+        }
+      }
+      i = j;
+    }
+    return { rows: rows, stats: res.stats };
+  }
+
+  // Unified diff: заголовки и один или несколько блоков @@ с контекстом.
+  // Пустая строка означает, что различий нет.
+  function unifiedDiff(oldText, newText, options) {
+    var opts = options || {};
+    var context = typeof opts.context === 'number' && opts.context >= 0 ? Math.floor(opts.context) : DEFAULT_CONTEXT;
+    var ops = diffLines(oldText, newText, opts).ops;
+    var changeIdx = [];
+    var i;
+    for (i = 0; i < ops.length; i++) if (ops[i].type !== 'equal') changeIdx.push(i);
+    if (changeIdx.length === 0) return '';
+
+    var ranges = [];
+    changeIdx.forEach(function (idx) {
+      var start = Math.max(0, idx - context);
+      var end = Math.min(ops.length - 1, idx + context);
+      if (ranges.length && start <= ranges[ranges.length - 1].end + 1) {
+        if (end > ranges[ranges.length - 1].end) ranges[ranges.length - 1].end = end;
+      } else {
+        ranges.push({ start: start, end: end });
+      }
+    });
+
+    var out = ['--- было', '+++ стало'];
+    var oldSeen = 0, newSeen = 0, cursor = 0;
+    ranges.forEach(function (range) {
+      while (cursor < range.start) {
+        if (ops[cursor].oldNo) oldSeen++;
+        if (ops[cursor].newNo) newSeen++;
+        cursor++;
+      }
+      var oldCount = 0, newCount = 0, body = [];
+      for (var k = range.start; k <= range.end; k++) {
+        var op = ops[k];
+        if (op.oldNo) oldCount++;
+        if (op.newNo) newCount++;
+        var sign = op.type === 'equal' ? ' ' : (op.type === 'delete' ? '-' : '+');
+        body.push(sign + op.text);
+      }
+      var oldStart = oldCount > 0 ? oldSeen + 1 : oldSeen;
+      var newStart = newCount > 0 ? newSeen + 1 : newSeen;
+      out.push('@@ -' + oldStart + ',' + oldCount + ' +' + newStart + ',' + newCount + ' @@');
+      Array.prototype.push.apply(out, body);
+      oldSeen += oldCount;
+      newSeen += newCount;
+      cursor = range.end + 1;
+    });
+    return out.join('\n') + '\n';
+  }
+
+  return {
+    VERSION: VERSION,
+    DEFAULT_CONTEXT: DEFAULT_CONTEXT,
+    normalizeText: normalizeText,
+    splitLines: splitLines,
+    diffSequences: diffSequences,
+    diffWords: diffWords,
+    diffLines: diffLines,
+    buildRows: buildRows,
+    unifiedDiff: unifiedDiff
+  };
+});
+</script>
+
+<script>
+(function () {
+  'use strict';
+
+  var Core = window.TextDiff;
+  if (!Core) return;
+
+  var oldEl = document.getElementById('oldText');
+  var newEl = document.getElementById('newText');
+  var oldCount = document.getElementById('oldCount');
+  var newCount = document.getElementById('newCount');
+  var optCase = document.getElementById('optCase');
+  var optSpaces = document.getElementById('optSpaces');
+  var optOnly = document.getElementById('optOnly');
+  var swapBtn = document.getElementById('swapBtn');
+  var sampleBtn = document.getElementById('sampleBtn');
+  var clearBtn = document.getElementById('clearBtn');
+  var compareBtn = document.getElementById('compareBtn');
+  var themeBtn = document.getElementById('themeBtn');
+  var statsEl = document.getElementById('stats');
+  var chipAdded = document.getElementById('chipAdded');
+  var chipRemoved = document.getElementById('chipRemoved');
+  var chipSim = document.getElementById('chipSim');
+  var chipLines = document.getElementById('chipLines');
+  var diffTable = document.getElementById('diffTable');
+  var diffBody = document.getElementById('diffBody');
+  var emptyState = document.getElementById('emptyState');
+  var copyBtn = document.getElementById('copyBtn');
+  var downloadBtn = document.getElementById('downloadBtn');
+  var printBtn = document.getElementById('printBtn');
+  var statusEl = document.getElementById('status');
+
+  var SAMPLE_OLD = [
+    'Уважаемый клиент!',
+    '',
+    'Доставка заказа бесплатна при сумме от 3 000 ₽.',
+    'Срок доставки — 5 рабочих дней.',
+    'Оплата: наличными или картой курьеру.',
+    'Возврат — в течение 14 дней.'
+  ].join('\n');
+
+  var SAMPLE_NEW = [
+    'Уважаемый клиент!',
+    '',
+    'Доставка заказа бесплатна при сумме от 5 000 ₽.',
+    'Срок доставки — 3 рабочих дня.',
+    'Оплата: картой курьеру или по СБП.',
+    'Возврат — в течение 14 дней.',
+    'Самовывоз из пункта выдачи — бесплатно.'
+  ].join('\n');
+
+  function plural(n, forms) {
+    var a = Math.abs(n) % 100;
+    var b = a % 10;
+    if (a > 10 && a < 20) return forms[2];
+    if (b > 1 && b < 5) return forms[1];
+    if (b === 1) return forms[0];
+    return forms[2];
+  }
+
+  function linesLabel(n) {
+    return n + ' ' + plural(n, ['строка', 'строки', 'строк']);
+  }
+
+  function currentOptions() {
+    return { ignoreCase: optCase.checked, ignoreTrailingSpaces: optSpaces.checked };
+  }
+
+  function updateCounts() {
+    oldCount.textContent = linesLabel(Core.splitLines(oldEl.value).length);
+    newCount.textContent = linesLabel(Core.splitLines(newEl.value).length);
+  }
+
+  function showState(message, kind) {
+    emptyState.textContent = message;
+    emptyState.className = 'state' + (kind ? ' ' + kind : '');
+    emptyState.hidden = false;
+    diffTable.hidden = true;
+    diffBody.innerHTML = '';
+  }
+
+  function renderStats(s) {
+    statsEl.hidden = false;
+    chipAdded.textContent = '+' + linesLabel(s.added);
+    chipRemoved.textContent = '−' + linesLabel(s.removed);
+    chipSim.textContent = 'Схожесть ' + s.similarity + '%';
+    chipLines.textContent = 'Было ' + s.oldLines + ' → стало ' + s.newLines + ' ' + plural(s.newLines, ['строка', 'строки', 'строк']);
+  }
+
+  function makeLine(kind, oldNo, newNo, content) {
+    var tr = document.createElement('tr');
+    tr.className = 'row-' + kind;
+    var tdOld = document.createElement('td');
+    tdOld.className = 'ln';
+    tdOld.textContent = oldNo === '' ? '' : String(oldNo);
+    var tdNew = document.createElement('td');
+    tdNew.className = 'ln';
+    tdNew.textContent = newNo === '' ? '' : String(newNo);
+    var tdSign = document.createElement('td');
+    tdSign.className = 'sign';
+    tdSign.textContent = kind === 'delete' ? '−' : (kind === 'insert' ? '+' : ' ');
+    var tdCode = document.createElement('td');
+    tdCode.className = 'code';
+    if (typeof content === 'string') {
+      tdCode.textContent = content;
+    } else {
+      content.forEach(function (part) {
+        if (part.type === 'changed') {
+          var span = document.createElement('span');
+          span.className = kind === 'delete' ? 'tok-del' : 'tok-ins';
+          span.textContent = part.text;
+          tdCode.appendChild(span);
+        } else {
+          tdCode.appendChild(document.createTextNode(part.text));
+        }
+      });
+    }
+    tr.appendChild(tdOld);
+    tr.appendChild(tdNew);
+    tr.appendChild(tdSign);
+    tr.appendChild(tdCode);
+    return tr;
+  }
+
+  function compare() {
+    updateCounts();
+    var oldText = oldEl.value;
+    var newText = newEl.value;
+
+    if (!oldText && !newText) {
+      statsEl.hidden = true;
+      showState('Вставьте два текста — старый и новый — и здесь появится, что изменилось.');
+      return;
+    }
+
+    var res = Core.buildRows(oldText, newText, currentOptions());
+    renderStats(res.stats);
+
+    if (res.stats.added === 0 && res.stats.removed === 0) {
+      showState('Тексты совпадают — различий нет.', 'good');
+      return;
+    }
+
+    var only = optOnly.checked;
+    var rows = res.rows.filter(function (row) { return !only || row.type !== 'equal'; });
+    diffBody.innerHTML = '';
+    var frag = document.createDocumentFragment();
+    rows.forEach(function (row) {
+      if (row.type === 'equal') {
+        frag.appendChild(makeLine('equal', row.oldNo, row.newNo, row.text));
+      } else if (row.type === 'delete') {
+        frag.appendChild(makeLine('delete', row.oldNo, '', row.text));
+      } else if (row.type === 'insert') {
+        frag.appendChild(makeLine('insert', '', row.newNo, row.text));
+      } else {
+        frag.appendChild(makeLine('delete', row.oldNo, '', row.oldParts));
+        frag.appendChild(makeLine('insert', '', row.newNo, row.newParts));
+      }
+    });
+    diffBody.appendChild(frag);
+    emptyState.hidden = true;
+    diffTable.hidden = false;
+  }
+
+  var debounceTimer = null;
+  function scheduleCompare() {
+    updateCounts();
+    clearTimeout(debounceTimer);
+    debounceTimer = setTimeout(compare, 160);
+  }
+
+  oldEl.addEventListener('input', scheduleCompare);
+  newEl.addEventListener('input', scheduleCompare);
+  optCase.addEventListener('change', compare);
+  optSpaces.addEventListener('change', compare);
+  optOnly.addEventListener('change', compare);
+  compareBtn.addEventListener('click', function () {
+    clearTimeout(debounceTimer);
+    compare();
+  });
+
+  swapBtn.addEventListener('click', function () {
+    var tmp = oldEl.value;
+    oldEl.value = newEl.value;
+    newEl.value = tmp;
+    compare();
+  });
+
+  sampleBtn.addEventListener('click', function () {
+    oldEl.value = SAMPLE_OLD;
+    newEl.value = SAMPLE_NEW;
+    compare();
+  });
+
+  clearBtn.addEventListener('click', function () {
+    oldEl.value = '';
+    newEl.value = '';
+    oldEl.focus();
+    compare();
+  });
+
+  var statusTimer = null;
+  function showStatus(message, kind) {
+    statusEl.textContent = message;
+    statusEl.className = 'status' + (kind ? ' ' + kind : '');
+    clearTimeout(statusTimer);
+    statusTimer = setTimeout(function () { statusEl.textContent = ''; }, 2800);
+  }
+
+  function fallbackCopy(text) {
+    var ta = document.createElement('textarea');
+    ta.value = text;
+    ta.setAttribute('readonly', '');
+    ta.style.position = 'fixed';
+    ta.style.top = '-1000px';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.select();
+    var ok = false;
+    try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+    document.body.removeChild(ta);
+    return ok;
+  }
+
+  function copyText(text) {
+    if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+      return navigator.clipboard.writeText(text).then(function () { return true; }, function () {
+        return fallbackCopy(text);
+      });
+    }
+    return Promise.resolve(fallbackCopy(text));
+  }
+
+  copyBtn.addEventListener('click', function () {
+    var diff = Core.unifiedDiff(oldEl.value, newEl.value, currentOptions());
+    if (!diff) {
+      showStatus('Различий нет — копировать нечего', 'err');
+      return;
+    }
+    copyText(diff).then(function (ok) {
+      showStatus(ok ? 'Скопировано в буфер обмена' : 'Не удалось скопировать', ok ? 'ok' : 'err');
+    });
+  });
+
+  downloadBtn.addEventListener('click', function () {
+    var diff = Core.unifiedDiff(oldEl.value, newEl.value, currentOptions());
+    if (!diff) {
+      showStatus('Различий нет — скачивать нечего', 'err');
+      return;
+    }
+    var blob = new Blob([diff], { type: 'text/x-diff;charset=utf-8' });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url;
+    a.download = 'sravnenie.diff';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(function () { URL.revokeObjectURL(url); }, 1500);
+    showStatus('Файл sravnenie.diff сохранён', 'ok');
+  });
+
+  printBtn.addEventListener('click', function () { window.print(); });
+
+  function updateThemeLabel() {
+    var isLight = document.documentElement.getAttribute('data-theme') === 'light';
+    themeBtn.textContent = isLight ? 'Тёмная тема' : 'Светлая тема';
+  }
+
+  themeBtn.addEventListener('click', function () {
+    var isLight = document.documentElement.getAttribute('data-theme') === 'light';
+    document.documentElement.setAttribute('data-theme', isLight ? 'dark' : 'light');
+    try { localStorage.setItem('sravnenie-theme', isLight ? 'dark' : 'light'); } catch (e) {}
+    updateThemeLabel();
+  });
+
+  try {
+    if (localStorage.getItem('sravnenie-theme') === 'light') {
+      document.documentElement.setAttribute('data-theme', 'light');
+    }
+  } catch (e) {}
+  updateThemeLabel();
+  updateCounts();
+  compare();
+})();
+</script>
+</body>
+</html>
