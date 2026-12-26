@@ -1,0 +1,123 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="320" viewBox="0 0 1200 320" role="img" aria-label="sravnenie-tekstov — сравнение текстов офлайн: покажет, что изменилось между двумя версиями">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0c1018"/>
+      <stop offset="0.55" stop-color="#111826"/>
+      <stop offset="1" stop-color="#0b1216"/>
+    </linearGradient>
+    <radialGradient id="glowA" cx="0.06" cy="0.02" r="0.62">
+      <stop offset="0" stop-color="#f59e0b" stop-opacity="0.22"/>
+      <stop offset="1" stop-color="#f59e0b" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="glowB" cx="0.92" cy="0.08" r="0.55">
+      <stop offset="0" stop-color="#34d399" stop-opacity="0.16"/>
+      <stop offset="1" stop-color="#34d399" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="glowC" cx="0.72" cy="1" r="0.6">
+      <stop offset="0" stop-color="#fb7185" stop-opacity="0.16"/>
+      <stop offset="1" stop-color="#fb7185" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="title" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#fde68a"/>
+      <stop offset="0.5" stop-color="#fbbf24"/>
+      <stop offset="1" stop-color="#f97316"/>
+    </linearGradient>
+    <linearGradient id="logo" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#fbbf24"/>
+      <stop offset="1" stop-color="#f97316"/>
+    </linearGradient>
+    <linearGradient id="card" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#171f2e"/>
+      <stop offset="1" stop-color="#101622"/>
+    </linearGradient>
+    <pattern id="grid" width="28" height="28" patternUnits="userSpaceOnUse">
+      <path d="M28 0H0V28" fill="none" stroke="#9fb2d0" stroke-opacity="0.07" stroke-width="1"/>
+    </pattern>
+    <clipPath id="cardClip">
+      <rect x="696" y="38" width="448" height="240" rx="18"/>
+    </clipPath>
+    <style>
+      .pulse { animation: pulse 2.4s ease-in-out infinite; }
+      .float { animation: float 5.2s ease-in-out infinite; }
+      .sweep { animation: sweep 6.4s linear infinite; }
+      @keyframes pulse { 0%, 100% { opacity: 0.45; } 50% { opacity: 1; } }
+      @keyframes float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-3px); } }
+      @keyframes sweep { from { transform: translateX(0); } to { transform: translateX(1500px); } }
+      @media (prefers-reduced-motion: reduce) { .pulse, .float, .sweep { animation: none; } }
+    </style>
+  </defs>
+
+  <!-- фон -->
+  <rect width="1200" height="320" rx="24" fill="url(#bg)"/>
+  <rect width="1200" height="320" rx="24" fill="url(#grid)"/>
+  <rect width="1200" height="320" rx="24" fill="url(#glowA)"/>
+  <rect width="1200" height="320" rx="24" fill="url(#glowB)"/>
+  <rect width="1200" height="320" rx="24" fill="url(#glowC)"/>
+  <rect x="0.5" y="0.5" width="1199" height="319" rx="23.5" fill="none" stroke="#2c3a52"/>
+
+  <!-- левая часть -->
+  <rect x="56" y="38" width="352" height="32" rx="16" fill="#121a27" stroke="#2d3b54"/>
+  <circle class="pulse" cx="74" cy="54" r="4.5" fill="#34d399"/>
+  <text x="88" y="58.5" font-family="'Segoe UI', Roboto, Arial, sans-serif" font-size="12" font-weight="700" letter-spacing="1.5" fill="#a9b8d0">ОФЛАЙН · ОДИН ФАЙЛ · БЕЗ СЕТИ</text>
+
+  <rect x="56" y="90" width="56" height="56" rx="16" fill="url(#logo)"/>
+  <g fill="none" stroke="#1a1405" stroke-width="2.6" stroke-linecap="round">
+    <path d="M68 107h13"/>
+    <path d="M68 117h9"/>
+    <path d="M68 127h13"/>
+    <path d="M86 99v38" opacity="0.35"/>
+    <path d="M92 112h8"/>
+    <path d="M92 122h5"/>
+  </g>
+
+  <text x="126" y="133" font-family="'Segoe UI', Roboto, Arial, sans-serif" font-size="49" font-weight="800" letter-spacing="-1" fill="url(#title)">Сравнение текстов</text>
+  <text x="58" y="177" font-family="'Segoe UI', Roboto, Arial, sans-serif" font-size="16.5" font-weight="600" fill="#d5dceb">Построчно и по словам: видно, что удалено, что добавлено и что изменено</text>
+  <text x="58" y="206" font-family="'Segoe UI', Roboto, Arial, sans-serif" font-size="14.5" fill="#8fa0b8">Вставил два текста — увидел различия. Один HTML-файл, ноль зависимостей.</text>
+
+  <!-- чипы -->
+  <g font-family="'Segoe UI', Roboto, Arial, sans-serif" font-size="12.5" font-weight="600" fill="#c7d2e4" text-anchor="middle">
+    <rect x="56" y="230" width="88" height="30" rx="15" fill="#121a27" stroke="#2d3b54"/>
+    <text x="100" y="250">Построчно</text>
+    <rect x="152" y="230" width="80" height="30" rx="15" fill="#121a27" stroke="#2d3b54"/>
+    <text x="192" y="250">Пословно</text>
+    <rect x="240" y="230" width="106" height="30" rx="15" fill="#121a27" stroke="#2d3b54"/>
+    <text x="293" y="250">Unified .diff</text>
+    <rect x="354" y="230" width="72" height="30" rx="15" fill="#121a27" stroke="#2d3b54"/>
+    <text x="390" y="250">Печать</text>
+  </g>
+
+  <!-- карточка diff -->
+  <rect x="700" y="42" width="448" height="240" rx="18" fill="#05080d" opacity="0.55"/>
+  <g class="float">
+    <rect x="696" y="38" width="448" height="240" rx="18" fill="url(#card)" stroke="#2e3c55"/>
+    <circle cx="721" cy="59" r="4.5" fill="#fb7185"/>
+    <circle cx="737" cy="59" r="4.5" fill="#fbbf24"/>
+    <circle cx="753" cy="59" r="4.5" fill="#34d399"/>
+    <text x="771" y="63" font-family="'Segoe UI', Roboto, Arial, sans-serif" font-size="12" fill="#7f8ea6">сравнение.diff</text>
+    <text x="1126" y="63" text-anchor="end" font-family="ui-monospace, Consolas, monospace" font-size="11.5" fill="#8fa0b8">−1 +1</text>
+    <line x1="696" y1="77" x2="1144" y2="77" stroke="#263349"/>
+
+    <!-- строки сравнения -->
+    <text x="716" y="108" font-family="ui-monospace, Consolas, 'Liberation Mono', monospace" font-size="13.5" fill="#8fa0b8">  Уважаемый клиент!</text>
+
+    <rect x="706" y="118" width="428" height="28" rx="7" fill="#fb7185" opacity="0.14"/>
+    <text x="716" y="137" font-family="ui-monospace, Consolas, 'Liberation Mono', monospace" font-size="13.5" fill="#fda4af">− Доставка от <tspan fill="#ffffff" font-weight="700">3 000</tspan> ₽.</text>
+
+    <rect x="706" y="150" width="428" height="28" rx="7" fill="#34d399" opacity="0.12"/>
+    <text x="716" y="169" font-family="ui-monospace, Consolas, 'Liberation Mono', monospace" font-size="13.5" fill="#6ee7b7">+ Доставка от <tspan fill="#ffffff" font-weight="700">5 000</tspan> ₽.</text>
+
+    <text x="716" y="200" font-family="ui-monospace, Consolas, 'Liberation Mono', monospace" font-size="13.5" fill="#8fa0b8">  Возврат — в течение 14 дней.</text>
+
+    <rect x="706" y="212" width="428" height="28" rx="7" fill="#34d399" opacity="0.12"/>
+    <text x="716" y="231" font-family="ui-monospace, Consolas, 'Liberation Mono', monospace" font-size="13.5" fill="#6ee7b7">+ Самовывоз — бесплатно</text>
+
+    <text x="716" y="260" font-family="ui-monospace, Consolas, 'Liberation Mono', monospace" font-size="13.5" fill="#5f6f88">  Спасибо за заказ!</text>
+
+    <!-- блик -->
+    <g clip-path="url(#cardClip)">
+      <g transform="skewX(-18)">
+        <rect class="sweep" x="-260" y="30" width="130" height="260" fill="#ffffff" opacity="0.045"/>
+      </g>
+    </g>
+  </g>
+</svg>
