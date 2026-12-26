@@ -1,0 +1,21 @@
+{
+  "name": "sravnenie-tekstov",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Сравнение текстов офлайн: покажет, что изменилось между двумя версиями — в одном HTML-файле",
+  "license": "MIT",
+  "scripts": {
+    "test": "node --test"
+  },
+  "keywords": [
+    "офлайн",
+    "diff",
+    "сравнение текстов",
+    "текст",
+    "html",
+    "offline"
+  ],
+  "engines": {
+    "node": ">=18"
+  }
+}
